@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfólio — Experiência Cinematográfica Premium</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <style>
+      :root {
+        --bg: #050507;
+        --card: rgba(20, 20, 25, 0.7);
+        --text: #ffffff;
+        --text-secondary: #8e8e93;
+        --blue: #3b82f6;
+        --purple-glow: rgba(147, 51, 234, 0.12);
+        --blue-glow: rgba(59, 130, 246, 0.15);
+        --border: rgba(255, 255, 255, 0.05);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: "IBM Plex Sans", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      /* Esconde o cursor padrão em telas grandes para ativar o cursor customizado do vídeo */
+      @media (min-width: 768px) {
+        body,
+        a,
+        button {
+          cursor: none !important;
+        }
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Space Grotesk", sans-serif;
+      }
+
+      /* 🎥 Camada de Granulado de Filme Analógico (Estilo Peachweb) */
+      .film-grain {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        opacity: 0.015;
+        background-image: url("https://res.cloudinary.com/dvwb96w6r/image/upload/v1710375990/noise_b8as3a.png");
+      }
+
+      /* ✨ Orbs de Luz Flutuantes 3D Reativos do Vídeo */
+      .ambient-orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(140px);
+        z-index: 0;
+        pointer-events: none;
+        will-change: transform;
+      }
+      .orb-1 {
+        width: 500px;
+        height: 500px;
+        background: var(--blue-glow);
+        top: -10%;
+        left: 20%;
+      }
+      .orb-2 {
+        width: 600px;
+        height: 600px;
+        background: var(--purple-glow);
+        bottom: 10%;
+        right: 10%;
+      }
+
+      /* Custom Cursor */
+      #custom-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 10px;
+        height: 10px;
+        background-color: #fff;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 10000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        transform: translate(-50%, -50%);
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #000;
+        text-transform: uppercase;
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        will-change: transform, width, height;
+      }
+
+      main {
+        position: relative;
+        z-index: 10;
+        padding: 100px 0 160px;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 48px;
+      }
+
+      @media (max-width: 700px) {
+        .container {
+          padding: 0 20px;
+        }
+      }
+
+      /* ---------- Cabeçalho de Seção com Máscara Clipping ---------- */
+      .section-head {
+        text-align: center;
+        margin-bottom: 80px;
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.35em;
+        font-weight: 700;
+        color: var(--blue);
+        margin-bottom: 20px;
+        text-transform: uppercase;
+      }
+
+      .section-title {
+        font-size: clamp(32px, 5vw, 56px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 20px;
+        line-height: 1.1;
+      }
+
+      /* Efeito de mascaramento para revelação suave de texto */
+      .char-mask {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        display: inline-block;
+      }
+      .char-mask span {
+        display: inline-block;
+        will-change: transform;
+      }
+
+      .section-sub {
+        color: var(--text-secondary);
+        font-size: 16px;
+        max-width: 560px;
+        margin: 0 auto 36px;
+        line-height: 1.6;
+      }
+
+      .divider {
+        width: 80px;
+        height: 1px;
+        margin: 0 auto;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--blue),
+          transparent
+        );
+      }
+
+      /* ---------- Card Avançado (Física 3D Tilt + Glassmorphism) ---------- */
+      .card {
+        position: relative;
+        background: var(--card);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        overflow: hidden;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        transform-style: preserve-3d;
+        perspective: 1000px;
+        will-change: transform;
+        transition:
+          border-color 0.5s ease,
+          background 0.5s ease;
+      }
+
+      .card:hover {
+        border-color: rgba(59, 130, 246, 0.4);
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      /* Holofote Radial Dinâmico interno (Spotlight Effect) */
+      .card-spotlight {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        mix-blend-mode: screen;
+      }
+      .card:hover .card-spotlight {
+        opacity: 1;
+      }
+
+      .card-image {
+        position: relative;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        margin: 12px;
+        border-radius: 16px;
+      }
+
+      .card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        will-change: transform;
+        transition:
+          transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+          filter 0.5s ease;
+        filter: brightness(0.85) contrast(1.02);
+      }
+
+      .card:hover .card-image img {
+        transform: scale(1.06);
+        filter: brightness(1.02) contrast(1.05);
+      }
+
+      .card-body {
+        padding: 16px 24px 28px;
+        transform: translateZ(
+          30px
+        ); /* Joga o texto para fora na perspectiva 3D */
+      }
+
+      .card-title {
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.3;
+        margin-bottom: 14px;
+        transition: color 0.3s ease;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .card:hover .card-title {
+        color: var(--blue);
+      }
+
+      .card-categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .pill {
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 999px;
+        padding: 4px 10px;
+        transition: all 0.3s ease;
+      }
+
+      .card:hover .pill {
+        border-color: rgba(59, 130, 246, 0.3);
+        background: rgba(59, 130, 246, 0.05);
+      }
+
+      /* Link discreto de call-to-action */
+      .card-cta {
+        margin-top: 18px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--blue);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        opacity: 0;
+        transform: translateY(5px);
+        transition:
+          opacity 0.4s ease,
+          transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .card:hover .card-cta {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ---------- Carrossel Inercial ---------- */
+      .carousel-section {
+        margin-bottom: 120px;
+      }
+
+      .carousel-wrap {
+        position: relative;
+      }
+
+      /* Zonas de aceleração lateral por aproximação de mouse */
+      .carousel-edge {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 10%;
+        min-width: 80px;
+        z-index: 20;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      .carousel-edge.left {
+        left: 0;
+        background: linear-gradient(90deg, var(--bg) 0%, transparent 100%);
+      }
+      .carousel-edge.right {
+        right: 0;
+        background: linear-gradient(270deg, var(--bg) 0%, transparent 100%);
+      }
+      .carousel-edge:hover {
+        opacity: 1;
+      }
+
+      .carousel-track {
+        display: flex;
+        gap: 32px;
+        overflow-x: auto;
+        padding: 20px 48px 40px;
+        scrollbar-width: none;
+        margin: 0 -48px;
+        will-change: transform;
+      }
+      .carousel-track::-webkit-scrollbar {
+        display: none;
+      }
+
+      @media (max-width: 700px) {
+        .carousel-track {
+          padding: 20px 20px 40px;
+          margin: 0 -20px;
+        }
+      }
+
+      .carousel-track .card {
+        flex: 0 0 auto;
+        width: 390px;
+      }
+
+      @media (max-width: 500px) {
+        .carousel-track .card {
+          width: 84vw;
+        }
+      }
+
+      /* Controles */
+      .carousel-nav {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 12px;
+      }
+
+      .nav-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.01);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .nav-btn:hover {
+        background-color: #ffffff;
+        color: #000000;
+        border-color: #ffffff;
+        transform: scale(1.05);
+      }
+
+      .nav-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .carousel-dots {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.15);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .dot.active {
+        width: 24px;
+        border-radius: 4px;
+        background: var(--blue);
+      }
+
+      /* ---------- Divisor Minimalista ---------- */
+      .section-split {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        margin: 0 0 60px;
+      }
+      .section-split .line {
+        flex: 1;
+        height: 1px;
+        background: radial-gradient(circle at left, var(--border), transparent);
+      }
+      .section-split span {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.25em;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      /* ---------- Grid Avançado de Alta Performance ---------- */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 32px;
+      }
+
+      @media (max-width: 1200px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 650px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="film-grain"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+
+    <div id="custom-cursor"><span id="cursor-label"></span></div>
+
+    <main>
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow" id="reveal-eyebrow">PORTFÓLIO</div>
+          <h2 class="section-title" id="reveal-title">
+            Projetos Desenvolvidos
+          </h2>
+          <p class="section-sub" id="reveal-sub">
+            Conheça algumas das soluções criadas para empresas, negócios e
+            plataformas digitais.
+          </p>
+          <div class="divider"></div>
+        </div>
+      </div>
+
+      <section class="carousel-section">
+        <div class="carousel-wrap">
+          <div class="carousel-edge left" id="edgeLeft"></div>
+          <div class="carousel-edge right" id="edgeRight"></div>
+          <div class="carousel-track" id="track">
+            <a
+              class="card"
+              href="https://supremeweb.com.br/portfolio/rede-autos/"
+              target="_blank"
+            >
+              <div class="card-spotlight"></div>
+              <div class="card-image">
+                <img
+                  src="https://supremeweb.com.br/wp-content/uploads/2017/02/rede-autos-card-1000x550.png"
+                  alt="Rede Autos"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <h4 class="card-title">Rede Autos</h4>
+                <div class="card-categories">
+                  <span class="pill">Data</span
+                  ><span class="pill">Ecossistema</span>
+                </div>
+                <div class="card-cta">Explorar Projeto <span>→</span></div>
+              </div>
+            </a>
+
+            <a
+              class="card"
+              href="https://supremeweb.com.br/portfolio/bolsocheio/"
+              target="_blank"
+            >
+              <div class="card-spotlight"></div>
+              <div class="card-image">
+                <img
+                  src="https://supremeweb.com.br/wp-content/uploads/2017/02/bolsocheio-card--1000x550.png"
+                  alt="BolsoCheio"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <h4 class="card-title">BolsoCheio</h4>
+                <div class="card-categories">
+                  <span class="pill">APP</span
+                  ><span class="pill">Ecossistema</span>
+                </div>
+                <div class="card-cta">Explorar Projeto <span>→</span></div>
+              </div>
+            </a>
+
+            <a
+              class="card"
+              href="https://supremeweb.com.br/portfolio/google-curitiba/"
+              target="_blank"
+            >
+              <div class="card-spotlight"></div>
+              <div class="card-image">
+                <img
+                  src="https://supremeweb.com.br/wp-content/uploads/2017/02/google-cuririba-card-1100x550.png"
+                  alt="Curitiba em Buscas"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <h4 class="card-title">Curitiba em Buscas</h4>
+                <div class="card-categories">
+                  <span class="pill">Ecossistema</span
+                  ><span class="pill">SEO</span>
+                </div>
+                <div class="card-cta">Explorar Projeto <span>→</span></div>
+              </div>
+            </a>
+
+            <a
+              class="card"
+              href="https://supremeweb.com.br/portfolio/acervos-app/"
+              target="_blank"
+            >
+              <div class="card-spotlight"></div>
+              <div class="card-image">
+                <img
+                  src="https://supremeweb.com.br/wp-content/uploads/2017/02/acervos-card-1-1100x550.jpg"
+                  alt="Acervos.app"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <h4 class="card-title">Acervos.app</h4>
+                <div class="card-categories">
+                  <span class="pill">APP</span
+                  ><span class="pill">Ecossistema</span>
+                </div>
+                <div class="card-cta">Explorar Projeto <span>→</span></div>
+              </div>
+            </a>
+
+            <a
+              class="card"
+              href="https://supremeweb.com.br/portfolio/comprar-express/"
+              target="_blank"
+            >
+              <div class="card-spotlight"></div>
+              <div class="card-image">
+                <img
+                  src="https://supremeweb.com.br/wp-content/uploads/2026/04/comprar-express-card-1000x550.png"
+                  alt="Comprar Express"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <h4 class="card-title">Comprar Express</h4>
+                <div class="card-categories">
+                  <span class="pill">Data</span
+                  ><span class="pill">Ecossistema</span
+                  ><span class="pill">Projetos</span>
+                </div>
+                <div class="card-cta">Explorar Projeto <span>→</span></div>
+              </div>
+            </a>
+
+            <a
+              class="card"
+              href="https://supremeweb.com.br/portfolio/em-curitiba/"
+              target="_blank"
+            >
+              <div class="card-spotlight"></div>
+              <div class="card-image">
+                <img
+                  src="https://supremeweb.com.br/wp-content/uploads/2026/04/curitiba-card-1000x550.png"
+                  alt="emcuritiba"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <h4 class="card-title">emcuritiba</h4>
+                <div class="card-categories">
+                  <span class="pill">Data</span
+                  ><span class="pill">Ecossistema</span
+                  ><span class="pill">Portais</span>
+                </div>
+                <div class="card-cta">Explorar Projeto <span>→</span></div>
+              </div>
+            </a>
+
+            <a
+              class="card"
+              href="https://supremeweb.com.br/portfolio/x-index/"
+              target="_blank"
+            >
+              <div class="card-spotlight"></div>
+              <div class="card-image">
+                <img
+                  src="https://supremeweb.com.br/wp-content/uploads/2026/04/x-index-card-1000x550.png"
+                  alt="X-Index Brasil"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <h4 class="card-title">X-Index Brasil</h4>
+                <div class="card-categories">
+                  <span class="pill">Data</span
+                  ><span class="pill">Ecossistema</span
+                  ><span class="pill">Portais</span>
+                </div>
+                <div class="card-cta">Explorar Projeto <span>→</span></div>
+              </div>
+            </a>
+
+            <a
+              class="card"
+              href="https://supremeweb.com.br/portfolio/reforma-colchoes/"
+              target="_blank"
+            >
+              <div class="card-spotlight"></div>
+              <div class="card-image">
+                <img
+                  src="https://supremeweb.com.br/wp-content/uploads/2017/02/reforma-colchoes-card-1-1100x550.png"
+                  alt="Reforma Colchões"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <h4 class="card-title">Reforma Colchões</h4>
+                <div class="card-categories">
+                  <span class="pill">APP</span
+                  ><span class="pill">Ecossistema</span
+                  ><span class="pill">Portais</span>
+                </div>
+                <div class="card-cta">Explorar Projeto <span>→</span></div>
+              </div>
+            </a>
+
+            <a
+              class="card"
+              href="https://supremeweb.com.br/portfolio/colchoes-app/"
+              target="_blank"
+            >
+              <div class="card-spotlight"></div>
+              <div class="card-image">
+                <img
+                  src="https://supremeweb.com.br/wp-content/uploads/2026/07/colchoes-card--1100x550.jpg"
+                  alt="Colchões.app"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <h4 class="card-title">Colchões.app</h4>
+                <div class="card-categories">
+                  <span class="pill">APP</span
+                  ><span class="pill">Ecossistema</span
+                  ><span class="pill">Sistemas</span>
+                </div>
+                <div class="card-cta">Explorar Projeto <span>→</span></div>
+              </div>
+            </a>
+          </div>
+
+          <div class="carousel-nav">
+            <button class="nav-btn" id="prevBtn" aria-label="Anterior">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <div class="carousel-dots" id="dots"></div>
+            <button class="nav-btn" id="nextBtn" aria-label="Próximo">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="container">
+        <div class="section-split">
+          <span>GALERIA COMPLETA</span>
+          <div class="line"></div>
+        </div>
+
+        <div class="grid" id="grid">
+          <a
+            class="card grid-card-anim"
+            href="https://supremeweb.com.br/portfolio/rede-autos/"
+            target="_blank"
+          >
+            <div class="card-spotlight"></div>
+            <div class="card-image">
+              <img
+                src="https://supremeweb.com.br/wp-content/uploads/2017/02/rede-autos-card-1000x550.png"
+                alt="Rede Autos"
+                loading="lazy"
+              />
+            </div>
+            <div class="card-body">
+              <h4 class="card-title">Rede Autos</h4>
+              <div class="card-categories">
+                <span class="pill">Data</span
+                ><span class="pill">Ecossistema</span>
+              </div>
+              <div class="card-cta">Explorar Projeto <span>→</span></div>
+            </div>
+          </a>
+
+          <a
+            class="card grid-card-anim"
+            href="https://supremeweb.com.br/portfolio/bolsocheio/"
+            target="_blank"
+          >
+            <div class="card-spotlight"></div>
+            <div class="card-image">
+              <img
+                src="https://supremeweb.com.br/wp-content/uploads/2017/02/bolsocheio-card--1000x550.png"
+                alt="BolsoCheio"
+                loading="lazy"
+              />
+            </div>
+            <div class="card-body">
+              <h4 class="card-title">BolsoCheio</h4>
+              <div class="card-categories">
+                <span class="pill">APP</span
+                ><span class="pill">Ecossistema</span>
+              </div>
+              <div class="card-cta">Explorar Projeto <span>→</span></div>
+            </div>
+          </a>
+
+          <a
+            class="card grid-card-anim"
+            href="https://supremeweb.com.br/portfolio/google-curitiba/"
+            target="_blank"
+          >
+            <div class="card-spotlight"></div>
+            <div class="card-image">
+              <img
+                src="https://supremeweb.com.br/wp-content/uploads/2017/02/google-cuririba-card-1100x550.png"
+                alt="Curitiba em Buscas"
+                loading="lazy"
+              />
+            </div>
+            <div class="card-body">
+              <h4 class="card-title">Curitiba em Buscas</h4>
+              <div class="card-categories">
+                <span class="pill">Ecossistema</span
+                ><span class="pill">SEO</span>
+              </div>
+              <div class="card-cta">Explorar Projeto <span>→</span></div>
+            </div>
+          </a>
+
+          <a
+            class="card grid-card-anim"
+            href="https://supremeweb.com.br/portfolio/acervos-app/"
+            target="_blank"
+          >
+            <div class="card-spotlight"></div>
+            <div class="card-image">
+              <img
+                src="https://supremeweb.com.br/wp-content/uploads/2017/02/acervos-card-1-1100x550.jpg"
+                alt="Acervos.app"
+                loading="lazy"
+              />
+            </div>
+            <div class="card-body">
+              <h4 class="card-title">Acervos.app</h4>
+              <div class="card-categories">
+                <span class="pill">APP</span
+                ><span class="pill">Ecossistema</span>
+              </div>
+              <div class="card-cta">Explorar Projeto <span>→</span></div>
+            </div>
+          </a>
+
+          <a
+            class="card grid-card-anim"
+            href="https://supremeweb.com.br/portfolio/comprar-express/"
+            target="_blank"
+          >
+            <div class="card-spotlight"></div>
+            <div class="card-image">
+              <img
+                src="https://supremeweb.com.br/wp-content/uploads/2026/04/comprar-express-card-1000x550.png"
+                alt="Comprar Express"
+                loading="lazy"
+              />
+            </div>
+            <div class="card-body">
+              <h4 class="card-title">Comprar Express</h4>
+              <div class="card-categories">
+                <span class="pill">Data</span
+                ><span class="pill">Ecossistema</span
+                ><span class="pill">Projetos</span>
+              </div>
+              <div class="card-cta">Explorar Projeto <span>→</span></div>
+            </div>
+          </a>
+
+          <a
+            class="card grid-card-anim"
+            href="https://supremeweb.com.br/portfolio/em-curitiba/"
+            target="_blank"
+          >
+            <div class="card-spotlight"></div>
+            <div class="card-image">
+              <img
+                src="https://supremeweb.com.br/wp-content/uploads/2026/04/curitiba-card-1000x550.png"
+                alt="emcuritiba"
+                loading="lazy"
+              />
+            </div>
+            <div class="card-body">
+              <h4 class="card-title">emcuritiba</h4>
+              <div class="card-categories">
+                <span class="pill">Data</span
+                ><span class="pill">Ecossistema</span
+                ><span class="pill">Portais</span>
+              </div>
+              <div class="card-cta">Explorar Projeto <span>→</span></div>
+            </div>
+          </a>
+
+          <a
+            class="card grid-card-anim"
+            href="https://supremeweb.com.br/portfolio/x-index/"
+            target="_blank"
+          >
+            <div class="card-spotlight"></div>
+            <div class="card-image">
+              <img
+                src="https://supremeweb.com.br/wp-content/uploads/2026/04/x-index-card-1000x550.png"
+                alt="X-Index Brasil"
+                loading="lazy"
+              />
+            </div>
+            <div class="card-body">
+              <h4 class="card-title">X-Index Brasil</h4>
+              <div class="card-categories">
+                <span class="pill">Data</span
+                ><span class="pill">Ecossistema</span
+                ><span class="pill">Portais</span>
+              </div>
+              <div class="card-cta">Explorar Projeto <span>→</span></div>
+            </div>
+          </a>
+
+          <a
+            class="card grid-card-anim"
+            href="https://supremeweb.com.br/portfolio/reforma-colchoes/"
+            target="_blank"
+          >
+            <div class="card-spotlight"></div>
+            <div class="card-image">
+              <img
+                src="https://supremeweb.com.br/wp-content/uploads/2017/02/reforma-colchoes-card-1-1100x550.png"
+                alt="Reforma Colchões"
+                loading="lazy"
+              />
+            </div>
+            <div class="card-body">
+              <h4 class="card-title">Reforma Colchões</h4>
+              <div class="card-categories">
+                <span class="pill">APP</span
+                ><span class="pill">Ecossistema</span
+                ><span class="pill">Portais</span>
+              </div>
+              <div class="card-cta">Explorar Projeto <span>→</span></div>
+            </div>
+          </a>
+
+          <a
+            class="card grid-card-anim"
+            href="https://supremeweb.com.br/portfolio/colchoes-app/"
+            target="_blank"
+          >
+            <div class="card-spotlight"></div>
+            <div class="card-image">
+              <img
+                src="https://supremeweb.com.br/wp-content/uploads/2026/07/colchoes-card--1100x550.jpg"
+                alt="Colchões.app"
+                loading="lazy"
+              />
+            </div>
+            <div class="card-body">
+              <h4 class="card-title">Colchões.app</h4>
+              <div class="card-categories">
+                <span class="pill">APP</span
+                ><span class="pill">Ecossistema</span
+                ><span class="pill">Sistemas</span>
+              </div>
+              <div class="card-cta">Explorar Projeto <span>→</span></div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
